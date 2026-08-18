@@ -1,239 +1,120 @@
-Welcome to your new TanStack Start app! 
+# Assignment Tracker
 
-# Getting Started
+A full-stack assignment tracker built with React, TanStack Start, Drizzle ORM, and PostgreSQL (Neon). Built for BCIT's COMP 3013 (Front-End Web Development with React.js).
 
-To run this application:
+**Live app:** https://assignment-tracker-production-ab80.up.railway.app/
+
+## Features
+
+- **Authentication** via Better Auth — email/password sign-up and login, plus "Continue with GitHub" social login
+- **Protected dashboard** — only logged-in users can view or manage their assignments
+- **Create assignments** with a title and due date
+- **Edit assignments** — click the edit icon to pre-fill the form with the assignment's current title/date, update in place, and dirty-check so nothing is sent unless something actually changed
+- **Delete assignments** with a single click
+- **Urgency highlighting** — any assignment due within the next 24 hours is shown in red so it stands out in the list
+- Landing page and app pages styled with basic CSS/Tailwind for a cleaner look
+
+## Tech Stack
+
+- **Frontend:** React
+- **Framework:** TanStack Start (with TanStack Router file-based routing)
+- **Database:** PostgreSQL, hosted on [Neon](https://neon.com)
+- **ORM:** Drizzle
+- **Auth:** [Better Auth](https://better-auth.com) (email/password + GitHub OAuth)
+- **Icons:** react-icons
+- **Deployment:** Railway
+
+## Project Structure
+
+Routes are grouped by access level:
+
+```
+src/routes/
+├── _public/       # Landing page, login, register — visible to everyone
+│   ├── index.tsx
+│   ├── login.tsx
+│   └── register.tsx
+└── _auth/          # Protected routes — require an authenticated user
+    ├── route.tsx    # Guards every route in this folder via beforeLoad
+    └── dashboard.tsx
+```
+
+- The `_` prefix on a folder groups routes without adding a segment to the URL (e.g. `_auth/dashboard.tsx` → `/dashboard`, not `/auth/dashboard`).
+- `_auth/route.tsx` runs a `beforeLoad` check on every route inside `_auth`, redirecting unauthenticated users away and attaching the current user to `context` so it's available in loaders.
+- `login.tsx` and `register.tsx` each redirect an already-logged-in user to `/dashboard`.
+
+Server-side logic for assignments lives in `src/lib/assignments.ts` (get, create, edit, delete).
+
+## Getting Started
+
+### Prerequisites
+
+- Node.js (v18+ recommended)
+- A [Neon](https://neon.com) PostgreSQL database (or any Postgres instance)
+
+### Installation
 
 ```bash
 npm install
+```
+
+### Environment Variables
+
+Create a `.env` file in the project root with:
+
+```bash
+DATABASE_URL="your-neon-connection-string"
+BETTER_AUTH_SECRET="a-32+-character-secret"
+BETTER_AUTH_URL=http://localhost:3000
+```
+
+- `DATABASE_URL` — copy this from your Neon project dashboard
+- `BETTER_AUTH_SECRET` — generate one at https://better-auth.com/docs/installation, or via:
+
+  ```bash
+  npx -y @better-auth/cli secret
+  ```
+
+- `BETTER_AUTH_URL` — leave as `http://localhost:3000` for local dev; update to your deployed URL in production
+
+If you're enabling GitHub login, you'll also need to register an OAuth app on GitHub and add the resulting client ID/secret per the [Better Auth social login docs](https://better-auth.com).
+
+### Database Setup
+
+Push the Drizzle schema (defined in `schema.ts`) to your database:
+
+```bash
+npm run db:push
+```
+
+This creates the `assignments`, `user`, and related auth tables in your Neon database.
+
+### Running Locally
+
+```bash
 npm run dev
 ```
 
-# Building For Production
+Visit `http://localhost:3000`.
 
-To build this application for production:
+### Building for Production
 
 ```bash
 npm run build
 ```
 
-## Testing
+## Deployment
 
-This project uses [Vitest](https://vitest.dev/) for testing. You can run the tests with:
+Deployed on [Railway](https://railway.app), which builds via `vite build` and serves from `dist/client`. To deploy your own copy:
 
-```bash
-npm run test
-```
+1. Push the repo to GitHub
+2. Create a new Railway project from the repo
+3. Add a PostgreSQL database (or point `DATABASE_URL` at your Neon instance) in the Railway **Variables** tab
+4. Add `BETTER_AUTH_SECRET` and `BETTER_AUTH_URL` (set to your Railway domain) as well
+5. Railway builds and deploys automatically on push
 
-## Styling
+## Course Context
 
-This project uses [Tailwind CSS](https://tailwindcss.com/) for styling.
+Built for BCIT's **COMP 3013 — Front-End Web Development with React.js**, as the term project covering full-stack development with a React metaframework (TanStack Start), authentication, database integration, and deployment.
 
-### Removing Tailwind CSS
-
-If you prefer not to use Tailwind CSS:
-
-1. Remove the demo pages in `src/routes/demo/`
-2. Replace the Tailwind import in `src/styles.css` with your own styles
-3. Remove `tailwindcss()` from the plugins array in `vite.config.ts`
-4. Uninstall the packages: `npm install @tailwindcss/vite tailwindcss -D`
-
-
-## Deploy to Railway
-
-This project ships with `nixpacks.toml` so Railway detects the build automatically:
-
-1. Push this repo to GitHub
-2. Visit https://railway.com/new and create a project from your repo
-3. In the **Variables** tab, add the entries from `.env.example` with their production values
-4. Railway runs `vite build` and serves from `dist/client`
-
-Need a database? Click **+ New** in your project to provision Postgres, MySQL, or Redis directly into the same environment — the connection string is auto-injected as `DATABASE_URL`.
-
-
-## Setting up Better Auth
-
-1. Generate and set the `BETTER_AUTH_SECRET` environment variable in your `.env.local`:
-
-   ```bash
-   npx -y @better-auth/cli secret
-   ```
-
-2. Visit the [Better Auth documentation](https://www.better-auth.com) to unlock the full potential of authentication in your app.
-
-### Adding a Database (Optional)
-
-Better Auth can work in stateless mode, but to persist user data, add a database:
-
-```typescript
-// src/lib/auth.ts
-import { betterAuth } from "better-auth";
-import { Pool } from "pg";
-
-export const auth = betterAuth({
-  database: new Pool({
-    connectionString: process.env.DATABASE_URL,
-  }),
-  // ... rest of config
-});
-```
-
-Then run migrations:
-
-```bash
-npx -y @better-auth/cli migrate
-```
-
-
-
-## Routing
-
-This project uses [TanStack Router](https://tanstack.com/router) with file-based routing. Routes are managed as files in `src/routes`.
-
-### Adding A Route
-
-To add a new route to your application just add a new file in the `./src/routes` directory.
-
-TanStack will automatically generate the content of the route file for you.
-
-Now that you have two routes you can use a `Link` component to navigate between them.
-
-### Adding Links
-
-To use SPA (Single Page Application) navigation you will need to import the `Link` component from `@tanstack/react-router`.
-
-```tsx
-import { Link } from "@tanstack/react-router";
-```
-
-Then anywhere in your JSX you can use it like so:
-
-```tsx
-<Link to="/about">About</Link>
-```
-
-This will create a link that will navigate to the `/about` route.
-
-More information on the `Link` component can be found in the [Link documentation](https://tanstack.com/router/v1/docs/framework/react/api/router/linkComponent).
-
-### Using A Layout
-
-In the File Based Routing setup the layout is located in `src/routes/__root.tsx`. Anything you add to the root route will appear in all the routes. The route content will appear in the JSX where you render `{children}` in the `shellComponent`.
-
-Here is an example layout that includes a header:
-
-```tsx
-import { HeadContent, Scripts, createRootRoute } from '@tanstack/react-router'
-
-export const Route = createRootRoute({
-  head: () => ({
-    meta: [
-      { charSet: 'utf-8' },
-      { name: 'viewport', content: 'width=device-width, initial-scale=1' },
-      { title: 'My App' },
-    ],
-  }),
-  shellComponent: ({ children }) => (
-    <html lang="en">
-      <head>
-        <HeadContent />
-      </head>
-      <body>
-        <header>
-          <nav>
-            <Link to="/">Home</Link>
-            <Link to="/about">About</Link>
-          </nav>
-        </header>
-        {children}
-        <Scripts />
-      </body>
-    </html>
-  ),
-})
-```
-
-More information on layouts can be found in the [Layouts documentation](https://tanstack.com/router/latest/docs/framework/react/guide/routing-concepts#layouts).
-
-## Server Functions
-
-TanStack Start provides server functions that allow you to write server-side code that seamlessly integrates with your client components.
-
-```tsx
-import { createServerFn } from '@tanstack/react-start'
-
-const getServerTime = createServerFn({
-  method: 'GET',
-}).handler(async () => {
-  return new Date().toISOString()
-})
-
-// Use in a component
-function MyComponent() {
-  const [time, setTime] = useState('')
-  
-  useEffect(() => {
-    getServerTime().then(setTime)
-  }, [])
-  
-  return <div>Server time: {time}</div>
-}
-```
-
-## API Routes
-
-You can create API routes by using the `server` property in your route definitions:
-
-```tsx
-import { createFileRoute } from '@tanstack/react-router'
-import { json } from '@tanstack/react-start'
-
-export const Route = createFileRoute('/api/hello')({
-  server: {
-    handlers: {
-      GET: () => json({ message: 'Hello, World!' }),
-    },
-  },
-})
-```
-
-## Data Fetching
-
-There are multiple ways to fetch data in your application. You can use TanStack Query to fetch data from a server. But you can also use the `loader` functionality built into TanStack Router to load the data for a route before it's rendered.
-
-For example:
-
-```tsx
-import { createFileRoute } from '@tanstack/react-router'
-
-export const Route = createFileRoute('/people')({
-  loader: async () => {
-    const response = await fetch('https://swapi.dev/api/people')
-    return response.json()
-  },
-  component: PeopleComponent,
-})
-
-function PeopleComponent() {
-  const data = Route.useLoaderData()
-  return (
-    <ul>
-      {data.results.map((person) => (
-        <li key={person.name}>{person.name}</li>
-      ))}
-    </ul>
-  )
-}
-```
-
-Loaders simplify your data fetching logic dramatically. Check out more information in the [Loader documentation](https://tanstack.com/router/latest/docs/framework/react/guide/data-loading#loader-parameters).
-
-# Demo files
-
-Files prefixed with `demo` can be safely deleted. They are there to provide a starting point for you to play around with the features you've installed.
-
-# Learn More
-
-You can learn more about all of the offerings from TanStack in the [TanStack documentation](https://tanstack.com).
-
-For TanStack Start specific documentation, visit [TanStack Start](https://tanstack.com/start).
+**Author:** Janek Basi

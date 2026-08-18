@@ -116,5 +116,3 @@ Deployed on [Railway](https://railway.app), which builds via `vite build` and se
 ## Course Context
 
 Built for BCIT's **COMP 3013 — Front-End Web Development with React.js**, as the term project covering full-stack development with a React metaframework (TanStack Start), authentication, database integration, and deployment.
-
-**Author:** Janek Basi
